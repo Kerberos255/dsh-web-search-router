@@ -32,7 +32,7 @@ Unconfigured providers are skipped automatically.
 
 ## Compatibility
 
-Current compatibility target: DSH `0.2.0-rc.2` on Node.js 20+.
+Current compatibility target: DSH `0.3.0-rc.4` on Node.js 20+.
 
 DeepSeek Harness is still a developer preview and may introduce compatibility-breaking changes. Pin the plugin revision you install and re-test when upgrading DSH.
 
