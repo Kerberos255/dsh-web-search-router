@@ -1,43 +1,138 @@
-# DSH 网页搜索路由（Web Search Router）
+# dsh-web-search-router
 
-[English](README.en.md) · [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [安全说明](SECURITY.md)
+[简体中文](README.zh-CN.md)
 
-为 DSH 原生 `web_search` 提供**多搜索引擎优先级、故障切换和相对时间过滤**。模型无需学习新的搜索工具。
+A priority-ordered multi-provider `web_search` router for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
-## 主要功能
+The plugin registers one DSH web search provider (`web-search-router`) and keeps the model-facing tool unchanged: agents still call DSH's built-in `web_search`. Providers are tried from top to bottom and the router stops on the first successful result.
 
-- 在插件设置页调整搜索提供方顺序、启停、超时和冷却策略；失败、限流、额度耗尽或按配置无结果时自动切换。
-- 支持 **SearXNG、DeepSeek Search、Tavily、Brave、Exa、Firecrawl、Parallel、DuckDuckGo**。未配置的提供方会自动跳过。
-- DeepSeek Search 复用 DSH 原生 `deepseek-official` 搜索与鉴权；第三方密钥通过 DSH 凭据服务配置，设置页不显示密钥值。
-- 保存配置后无需重启 DSH；敏感错误会脱敏处理。
+## Features
 
-## 安装与配置
+- Reorder and enable/disable providers from the DSH Settings UI.
+- Automatic fallback on missing configuration, provider failures, timeouts, rate limits, quota/credit exhaustion, and (by default) empty results.
+- Short cooldowns for transient failures and configurable cooldowns for rate/quota failures.
+- Non-secret router settings are stored in `plugins/dsh-web-search-router/config.json` next to `$DSH_HOME` and apply without restarting DSH.
+- API keys stay in DSH credentials / launch environment and are never returned to the Settings UI.
+- Provider error messages are sanitized before being logged or returned through the router.
 
-```sh
-dsh plugin --profile desktop add github:Kerberos255/dsh-web-search-router
+## Providers
+
+| Provider | Configuration |
+| --- | --- |
+| SearXNG | Base URL in Settings (no API key required) |
+| DeepSeek Search | Delegates to the `deepseek-official` provider DSH itself registers: the account sign-in, or the shared `DEEPSEEK_API_KEY` credential |
+| Tavily | `TAVILY_API_KEY` |
+| Brave Search | `BRAVE_API_KEY` |
+| Exa | `EXA_API_KEY` |
+| Firecrawl | `FIRECRAWL_API_KEY` |
+| Parallel | `PARALLEL_API_KEY` |
+| DuckDuckGo | No key; best-effort HTML fallback |
+
+Unconfigured providers are skipped automatically.
+
+## Compatibility
+
+Current compatibility target: DSH `0.2.0-rc.2` on Node.js 20+.
+
+DeepSeek Harness is still a developer preview and may introduce compatibility-breaking changes. Pin the plugin revision you install and re-test when upgrading DSH.
+
+### Agent preset requirement
+
+This plugin supplies the search backend; it does **not** add a second model-facing tool. Your agent preset must expose DSH's built-in `web_search` tool (for example, the standard preset). A minimal preset that omits `web_search` will not invoke this router.
+
+## Install
+
+Local development:
+
+```bash
+dsh plugin --profile web add link:/absolute/path/to/dsh-web-search-router
 ```
 
-替换 `desktop` 为实际 Profile。安装插件后在 **设置 → 插件 → Web Search Router** 配置搜索顺序和凭据，并确认 Agent 预设包含原生 `web_search`。**插件不会自动为极简预设增加这个工具。**
+From GitHub (pin a commit or release):
 
-## 相对时间范围搜索
-
-在查询末尾添加一个标记：
-
-```text
-公司财报 --week
+```bash
+dsh plugin --profile web add github:Kerberos255/dsh-web-search-router#<commit-or-tag>
 ```
 
-支持 `--day`、`--week`、`--month`、`--year`（一次只能使用一个）。
+The bundled patch selects `web-search-router` as DSH's search provider and inserts the plugin with generic defaults.
 
-- 带时间标记的查询**仅走已启用的 SearXNG 提供方**，不切换到可能忽略日期的独立提供方。
-- 若 SearXNG 指向兼容的聚合网关，网关仍可在内部使用其他搜索 API 或免费引擎。
-- **过滤属于尽力而为**：不支持日期过滤的上游引擎仍可能返回旧内容或未知日期，涉及新闻、公告、财报时应核对原文时间。
-- 时间后缀由 Router 解释，不属于 DSH 原生 `web_search` 参数；自动任务需要明确在搜索词结尾加入后缀。
+## Settings
 
-## 注意事项
+Open **Settings → Plugins → Plugin configuration → Web Search Router** and expand the card to:
 
-- 插件仅负责搜索后端，结果质量、来源和日期由上游提供方决定。
-- 凭证应保存在 DSH Host，不要把 API Key 或本地配置提交到仓库。
-- 具体运行时依赖和已测宿主版本以 [package.json](package.json) 为准。
+- reorder providers;
+- enable/disable providers;
+- configure SearXNG;
+- write or clear provider API keys;
+- set per-provider timeout and cooldown;
+- choose whether an empty result falls through to the next provider.
 
-测试：`npm test`。示例配置见 [config.example.json](config.example.json)，许可见 [LICENSE](LICENSE)。
+Non-secret settings live in `plugins/dsh-web-search-router/config.json` next to `$DSH_HOME`; the card reads and writes that file.
+
+Settings writes are accepted only from loopback access. API keys are written through DSH credentials; the UI only reads configured/unconfigured state.
+
+## DeepSeek Search tier
+
+The DeepSeek tier configures nothing of its own: it calls the `deepseek-official` provider DSH
+itself registered, so the endpoint, the model, the account-or-key authentication, and the
+per-request limits all stay owned by DSH. Changing the endpoint in DSH's own Web search settings
+needs no extra step here.
+
+The tier is attempted only while that provider is registered and the session can plausibly
+authenticate — a session on the `deepseek-account` route, or the shared `DEEPSEEK_API_KEY`
+credential the Models page manages for chat. Otherwise the router skips to the next provider.
+
+## Relative time-range searches
+
+Append one suffix to a search query: `company earnings --week`. Supported suffixes are
+`--day`, `--week`, `--month`, and `--year` (case-insensitive). These are
+**relative, best-effort** filters, not verified publication-date guarantees.
+The suffix is removed before searching; use only one suffix at the end.
+
+A dated query is routed **only** to the enabled SearXNG provider (which may point to an
+API Pool search gateway), regardless of the ordinary provider order. The API Pool
+can still fall back among its own APIs and free search engines. If SearXNG is
+unconfigured, unavailable or fails, the plugin reports that instead of silently
+using an independent provider that ignores the date. Empty dated results are
+returned as empty. Results may contain pages without dates or older pages from
+engines unable to filter; check the source article's date for time-critical tasks.
+
+For the local API Pool gateway listening on port 8890, SearXNG requests get a
+32-second provider budget (the gateway may take up to 27 seconds). Other
+providers retain their configured timeouts. The requested `maxResults` is also
+forwarded as `count` to compatible SearXNG gateways.
+
+This syntax is handled by the router, **not** advertised in DSH's built-in
+`web_search` tool schema. Agent instructions or scheduled prompts should
+explicitly ask for the suffix when time filtering is required.
+
+## Fallback behavior
+
+For each enabled provider, in configured order:
+
+1. skip it if not configured or currently cooling down;
+2. run it with the configured timeout;
+3. return immediately on success;
+4. optionally continue on an empty result;
+5. on failure, classify the error and continue to the next provider.
+
+Caller aborts are propagated immediately and never trigger fallback.
+
+## Development
+
+```bash
+npm test
+```
+
+Tests cover routing order/fallback/cooldowns, settings persistence and provider request/response adapters. Live tests used during local development are intentionally excluded from the public repository because they depend on a running local DSH instance and local credentials.
+
+## Security
+
+- Never commit API keys or `.env` files.
+- Credential values are resolved only on the host side.
+- The browser receives credential references and configured-state metadata, never stored key values.
+- Router errors redact URLs and key/token-like values before logging or surfacing failure details.
+
+## License
+
+MIT

@@ -1,6 +1,10 @@
 {
   "name": "dsh-web-search-router",
-  "version": "0.2.14",
+  "version": "0.2.15",
+  "dshCompatibility": {
+    "testedRuntime": "0.3.0-rc.4",
+    "policy": "warn"
+  },
   "description": "按优先级选择搜索提供方，并在失败、限流或无结果时自动切换。",
   "license": "MIT",
   "type": "module",
@@ -17,8 +21,7 @@
     "dsh.plugin.json",
     "LICENSE",
     "README.md",
-    "README.en.md",
-    "SECURITY.md",
+    "README.zh-CN.md",
     "locale/",
     "config.example.json"
   ],
@@ -53,42 +56,30 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.0-rc.2"
+    "dsh": ">=0.3.0-rc.4"
   },
   "publishConfig": {
     "access": "public"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Kerberos255/dsh-web-search-router.git"
-  },
-  "homepage": "https://github.com/Kerberos255/dsh-web-search-router#readme",
-  "bugs": {
-    "url": "https://github.com/Kerberos255/dsh-web-search-router/issues"
-  },
   "peerDependencies": {
-    "@deepseek-ai/dsh-credentials": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-home-paths": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-launch-environment": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-settings": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-web": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-web-search-deepseek": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
+    "@deepseek-ai/dsh-credentials": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-home-paths": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-launch-environment": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-settings": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-web": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-web-search-deepseek": ">=0.3.0-rc.4",
     "@deepseek-ai/schemastery": "^3.18.1",
     "@deepseek-ai/cordis": "4.0.5-alpha.1 || >=4.0.4 <5.0.0",
-    "@deepseek-ai/dsh-api-remotes": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-store": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-locale": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-connection": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-ui-settings": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1"
+    "@deepseek-ai/dsh-api-remotes": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-store": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-locale": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-connection": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-settings": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.3.0-rc.4"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs"
-  },
-  "dshCompatibility": {
-    "testedRuntime": "0.2.1-rc.2",
-    "policy": "warn"
   }
 }
